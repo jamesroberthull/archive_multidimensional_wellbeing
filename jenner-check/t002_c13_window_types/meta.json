@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_c13_window_types",
+  "source_file": "p03_00_d.sas",
+  "source_blob_sha": "02f8f54dbc44b92d8045ec3a60aa5e180d18a968",
+  "source_commit": "6446d755b35dc0aa4d88f4babe40d3942995c50e",
+  "notes": "Window-type variable (c13) from p03_00_d.sas; xpt libname replaced with a small stand-in household table; steps unchanged."
+}

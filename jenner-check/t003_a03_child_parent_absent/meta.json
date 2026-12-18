@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_a03_child_parent_absent",
+  "source_file": "p03_00_a.sas",
+  "source_blob_sha": "334a2d2aae3f066e7407060b8a925e1149ccdaef",
+  "source_commit": "6446d755b35dc0aa4d88f4babe40d3942995c50e",
+  "notes": "Child-with-parent-absent derivation (a03) from p03_00_a.sas; xpt libname replaced with a small stand-in individual roster; steps unchanged."
+}
