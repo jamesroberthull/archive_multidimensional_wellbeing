@@ -1,0 +1,251 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ********************************************************************************************************;
+5          **  Program Name: /home/jhull/nangrong/prog_sas/p03_gom/p03_00_a.sas
+6          **  Programmer: james r. hull
+7          **  Start Date: 2011 February 21
+8          **  Purpose:
+9          **   1.) Create a dataset that is properly formatted for GoM modeling
+10         **
+11         **  Input Data:
+12         **   '/home/jhull/nangrong/data_sas/2000/current/hh00.xpt'
+13         **   '/home/jhull/nangrong/data_sas/2000/current/indiv00.xpt'
+14         **   '/home/jhull/nangrong/data_sas/2000/current/comm00.xpt'
+15         **   '/home/jhull/nangrong/data_sas/2000/current/plots00.xpt'
+16         **  Output Data:
+17         **   '/home/jhull/nangrong/data_sas/p03_gom/current/p03_00_a.xpt'
+18         **
+19         **  Notes:
+20         **   1.) This file creates all of the variables with prefix "a"
+21         ********************************************************************************************************;
+22
+23         *******************************************
+24         **  Options and General Macro Variables  **
+25         *******************************************;
+26
+27         options nocenter linesize=80 pagesize=60;
+NOTE: Option LINESIZE changed to 80.
+NOTE: Option PAGESIZE changed to 60.
+28
+29         %let y=00;
+30
+31         /* sample-data setup: the original reads .xpt transport files from the author's machine;
+32            here the same librefs point at the current folder and small stand-in tables are built below */
+33         libname in&y.01 ".";
+NOTE: Libref IN0001 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_ffaeb8a6984f4d68a21108fba6a69d7d
+34         libname in&y.02 ".";
+NOTE: Libref IN0002 refers to the same physical library as IN0001.
+NOTE: Libref IN0002 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_ffaeb8a6984f4d68a21108fba6a69d7d
+35         libname in&y.06 ".";
+NOTE: Libref IN0006 refers to the same physical library as IN0001.
+NOTE: Libref IN0006 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_ffaeb8a6984f4d68a21108fba6a69d7d
+36
+37
+38         data in&y.01.indiv00;
+39              length hhid00 $4 cep00 $2 x17 x18 $4;
+40              input hhid00 $ cep00 $ x1 x3 x4 x13 x17 $ x18 $ x20 code2;
+41              datalines;
+53         ;
+54         run;
+
+NOTE: The data set IN0001.INDIV00 has 11 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55
+56         data in&y.06.hh00v84;
+57              length hhid00 $4;
+58              input hhid00 $;
+59              datalines;
+65         ;
+66         run;
+
+NOTE: The data set IN0006.HH00V84 has 5 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+67
+68         ********************************************************************************************************;
+69         ** a01: education of hh head **;
+70
+71         %let f=a01;  ** update with each new variable **;
+72
+73         data w&f.01 (keep=hhid00 n&f c&f);
+74              set in&y.01.indiv00 (keep=hhid00 x13 x20);
+75              if x20 in (0:20) then n&f.ed=x20;
+76         	 else if x20 in (94,95) then n&f.ed=1;
+77                 else if x20 in (97) then n&f.ed=4;
+78                      else n&f.ed=.;
+79              if x13 in (1:18) then n&f.rl=x13;
+80                else n&f.rl=.;
+81              if n&f.rl in (1) then do;
+82                                       n&f=n&f.ed;
+83                                       if n&f.ed in (0:4) then c&f=0;
+84                                          else if n&f.ed in (5:6) then c&f=1;
+85                                          else if n&f.ed in (7:20) then c&f=2;
+86                                          else c&f=.;
+87                                    end;
+88              if n&f.rl=1;
+89         run;
+
+NOTE: There were 11 observations read from the data set IN0001.INDIV00.
+NOTE: The data set WORK.WA0101 has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+90
+91         proc sort data=w&f.01 out=w&f.02a;
+92              by hhid00;
+93         run;
+NOTE: There were 4 observations read from the data set WORK.WA0101.
+NOTE: The data set WORK.WA0102A has 4 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+94
+95         proc sort data=in&y.06.hh00v84 (keep=hhid00) out=w&f.02b;
+96              by hhid00;
+97         run;
+NOTE: There were 5 observations read from the data set IN0006.HH00V84.
+NOTE: The data set WORK.WA0102B has 5 observations and 1 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+98
+99
+100        data w&f.03;
+101             merge w&f.02a (in=a)
+102                   w&f.02b (in=b);
+103             by hhid00;
+104             if b=1;
+105        run;
+
+NOTE: There were 4 observations read from the data set WORK.WA0102A.
+NOTE: There were 5 observations read from the data set WORK.WA0102B.
+NOTE: The data set WORK.WA0103 has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+106
+107        data w&f.final;
+108             set w&f.03;
+109             label n&f="num: educational attainment of hh head"
+110                   c&f="ord: educational attainment of hh head";
+111        run;
+
+NOTE: There were 5 observations read from the data set WORK.WA0103.
+NOTE: The data set WORK.WA01FINAL has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112
+113        ** Coding for Categorical Variable: 0=hh head education 0-4 years
+114                                            1=hh head education 5-6 years
+115                                            2=hh head education 7+ years   **;
+116
+117
+118        ********************************************************************************************************;
+119        ** a02: sex of hh head is female **;
+120
+121        %let f=a02;  ** update with each new variable **;
+122
+123        data w&f.01 (keep=hhid00 n&f c&f);
+124             set in&y.01.indiv00 (keep=hhid00 x4 x13);
+125             if x4 in (1) then n&f=0;
+126                else if x4 in (2) then n&f=1;
+127                else n&f=.;
+128             if x13 in (1:18) then n&f.rl=x13;
+129               else n&f.rl=.;
+130             if n&f.rl in (1) then do;
+131                                    c&f=n&f;
+132                                   end;
+133             if n&f.rl=1;
+134        run;
+
+NOTE: There were 11 observations read from the data set IN0001.INDIV00.
+NOTE: The data set WORK.WA0201 has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+135
+136        proc sort data=w&f.01 out=w&f.02a;
+137             by hhid00;
+138        run;
+NOTE: There were 4 observations read from the data set WORK.WA0201.
+NOTE: The data set WORK.WA0202A has 4 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139
+140        proc sort data=in&y.06.hh00v84 (keep=hhid00) out=w&f.02b;
+141             by hhid00;
+142        run;
+NOTE: There were 5 observations read from the data set IN0006.HH00V84.
+NOTE: The data set WORK.WA0202B has 5 observations and 1 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143
+144
+145        data w&f.03;
+146             merge w&f.02a (in=a)
+147                   w&f.02b (in=b);
+148             by hhid00;
+149             if b=1;
+150        run;
+
+NOTE: There were 4 observations read from the data set WORK.WA0202A.
+NOTE: There were 5 observations read from the data set WORK.WA0202B.
+NOTE: The data set WORK.WA0203 has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+151
+152        data w&f.final;
+153             set w&f.03;
+154             label n&f="num: sex of hh head is female"
+155                   c&f="cat: sex of hh head is female";
+156        run;
+
+NOTE: There were 5 observations read from the data set WORK.WA0203.
+NOTE: The data set WORK.WA02FINAL has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+157
+158        ** Coding for Categorical Variable: 0=sex of hh head is not female
+159                                            1=sex of hh head is female      **;
+160
+161        ********************************************************************************************************;

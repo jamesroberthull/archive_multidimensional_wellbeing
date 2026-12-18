@@ -1,0 +1,23 @@
+{
+  "_captured_at": "2026-12-18T07:43:02.824431Z",
+  "_captured_run_id": "r_de66dd0fd2814e8fa6f923bb9c1babb6",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.WA0301A has 3 observations and 6 variables.",
+    "NOTE: The data set WORK.WA0301B has 5 observations and 6 variables.",
+    "NOTE: The data set WORK.WA0302 has 11 observations and 4 variables.",
+    "NOTE: The data set WORK.WA0303A has 3 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Multiple lengths were specified for the BY variable hhidfcep by input data sets. This may cause unexpected results.",
+      "Multiple lengths were specified for the BY variable hhidmcep by input data sets. This may cause unexpected results."
+    ]
+  }
+}

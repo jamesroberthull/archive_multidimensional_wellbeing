@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-18T07:43:02.822961Z",
+  "_captured_run_id": "r_1aeb4b5896814a33bb2b7794a0dbbc9f",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.WC1301 has 5 observations and 2 variables.",
+    "NOTE: The data set WORK.WC1302 has 5 observations and 2 variables.",
+    "NOTE: The data set WORK.WC13FINAL has 5 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "The variable N7f in the DROP, KEEP, or RENAME list has never been referenced."
+    ]
+  }
+}

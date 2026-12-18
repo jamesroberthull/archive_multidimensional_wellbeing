@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_a01_a02_hh_head",
+  "source_file": "p03_00_a.sas",
+  "source_blob_sha": "334a2d2aae3f066e7407060b8a925e1149ccdaef",
+  "source_commit": "6446d755b35dc0aa4d88f4babe40d3942995c50e",
+  "notes": "Household-head education (a01) and sex (a02) derivations from p03_00_a.sas; xpt libnames replaced with small stand-in individual and household tables; analysis steps unchanged."
+}

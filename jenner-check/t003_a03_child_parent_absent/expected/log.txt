@@ -1,0 +1,331 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          ********************************************************************************************************;
+5          **  Program Name: /home/jhull/nangrong/prog_sas/p03_gom/p03_00_a.sas
+6          **  Programmer: james r. hull
+7          **  Start Date: 2011 February 21
+8          **  Purpose:
+9          **   1.) Create a dataset that is properly formatted for GoM modeling
+10         **
+11         **  Input Data:
+12         **   '/home/jhull/nangrong/data_sas/2000/current/hh00.xpt'
+13         **   '/home/jhull/nangrong/data_sas/2000/current/indiv00.xpt'
+14         **   '/home/jhull/nangrong/data_sas/2000/current/comm00.xpt'
+15         **   '/home/jhull/nangrong/data_sas/2000/current/plots00.xpt'
+16         **  Output Data:
+17         **   '/home/jhull/nangrong/data_sas/p03_gom/current/p03_00_a.xpt'
+18         **
+19         **  Notes:
+20         **   1.) This file creates all of the variables with prefix "a"
+21         ********************************************************************************************************;
+22
+23         *******************************************
+24         **  Options and General Macro Variables  **
+25         *******************************************;
+26
+27         options nocenter linesize=80 pagesize=60;
+NOTE: Option LINESIZE changed to 80.
+NOTE: Option PAGESIZE changed to 60.
+28
+29         %let y=00;
+30
+31         /* sample-data setup: the original reads .xpt transport files from the author's machine;
+32            here the same librefs point at the current folder and small stand-in tables are built below */
+33         libname in&y.01 ".";
+NOTE: Libref IN0001 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_de66dd0fd2814e8fa6f923bb9c1babb6
+34         libname in&y.02 ".";
+NOTE: Libref IN0002 refers to the same physical library as IN0001.
+NOTE: Libref IN0002 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_de66dd0fd2814e8fa6f923bb9c1babb6
+35         libname in&y.06 ".";
+NOTE: Libref IN0006 refers to the same physical library as IN0001.
+NOTE: Libref IN0006 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_de66dd0fd2814e8fa6f923bb9c1babb6
+36
+37
+38         data in&y.01.indiv00;
+39              length hhid00 $4 cep00 $2 x17 x18 $4;
+40              input hhid00 $ cep00 $ x1 x3 x4 x13 x17 $ x18 $ x20 code2;
+41              datalines;
+53         ;
+54         run;
+
+NOTE: The data set IN0001.INDIV00 has 11 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55
+56
+57         ********************************************************************************************************;
+58         ** a03: child with parent absent in hh **;
+59
+60         %let f=a03;  ** update with each new variable **;
+61
+62         ** Determine the location of parents listed on HH roster **;
+63
+64         data w&f.01a (keep=hhid00 cep00 hhidccep x17 fcep hhidfcep)
+65              w&f.01b (keep=hhid00 cep00 hhidccep x18 mcep hhidmcep);
+66              set in&y.01.indiv00 (keep=hhid00 cep00 x17 x18 code2);
+67
+68              hhidccep=hhid00||cep00;
+69
+70              if substr(x17,1,1)="1" then fcep=substr(x17,3,2);
+71                 else fcep=".";
+72              if substr(x18,1,1)="1" then mcep=substr(x18,3,2);
+73                 else mcep=".";
+74              if fcep ^in (".") then hhidfcep=hhid00||fcep;
+75                 else hhidfcep=".";
+76              if mcep ^in (".") then hhidmcep=hhid00||mcep;
+77                 else hhidmcep=".";
+78              if code2 ne 1 and hhidfcep ^in (".") then output w&f.01a;   ** remove code 2 double entries **;
+79              if code2 ne 1 and hhidmcep ^in (".") then output w&f.01b;   ** remove code 2 double entries **;
+80         run;
+
+NOTE: There were 11 observations read from the data set IN0001.INDIV00.
+NOTE: The data set WORK.WA0301A has 3 observations and 6 variables.
+NOTE: The data set WORK.WA0301B has 5 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+81
+82         data w&f.02 (drop=hhid00 cep00 x1);
+83              set in&y.01.indiv00 (keep=hhid00 cep00 x1);
+84              hhidfcep= hhid00||cep00;
+85              hhidmcep= hhid00||cep00;
+86              x1f=x1;
+87              x1m=x1;
+88         run;
+
+NOTE: There were 11 observations read from the data set IN0001.INDIV00.
+NOTE: The data set WORK.WA0302 has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+89
+90         proc sort data=w&f.01a out=w&f.03a;
+91              by hhidfcep;
+92         run;
+NOTE: There were 3 observations read from the data set WORK.WA0301A.
+NOTE: The data set WORK.WA0303A has 3 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+93
+94         proc sort data=w&f.01b out=w&f.03b;
+95              by hhidmcep;
+96         run;
+NOTE: There were 5 observations read from the data set WORK.WA0301B.
+NOTE: The data set WORK.WA0303B has 5 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98         proc sort data=w&f.02 out=w&f.04a (drop=hhidmcep x1m);
+99              by hhidfcep;
+100        run;
+NOTE: There were 11 observations read from the data set WORK.WA0302.
+NOTE: The data set WORK.WA0304A has 11 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+101
+102        proc sort data=w&f.02 out=W&f.04b (drop=hhidfcep x1f);
+103             by hhidmcep;
+104        run;
+NOTE: There were 11 observations read from the data set WORK.WA0302.
+NOTE: The data set WORK.WA0304B has 11 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+105
+106        data w&f.05a;
+107             merge w&f.03a (in=a)
+108                   w&f.04a (in=b);
+109             by hhidfcep;
+110             if a=1 and b=1 then output;
+111        run;
+WARNING: Multiple lengths were specified for the BY variable hhidfcep by input data sets. This may cause unexpected results.
+
+NOTE: There were 3 observations read from the data set WORK.WA0303A.
+NOTE: There were 11 observations read from the data set WORK.WA0304A.
+NOTE: The data set WORK.WA0305A has 3 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+112
+113        data w&f.05b;
+114             merge w&f.03b (in=a)
+115                   w&f.04b (in=b);
+116             by hhidmcep;
+117             if a=1 and b=1 then output;
+118        run;
+WARNING: Multiple lengths were specified for the BY variable hhidmcep by input data sets. This may cause unexpected results.
+
+NOTE: There were 5 observations read from the data set WORK.WA0303B.
+NOTE: There were 11 observations read from the data set WORK.WA0304B.
+NOTE: The data set WORK.WA0305B has 5 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+119
+120        proc sort data=w&f.05a out=w&f.06a;
+121             by hhidccep;
+122        run;
+NOTE: There were 3 observations read from the data set WORK.WA0305A.
+NOTE: The data set WORK.WA0306A has 3 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+123
+124        proc sort data=w&f.05b out=w&f.06b;
+125             by hhidccep;
+126        run;
+NOTE: There were 5 observations read from the data set WORK.WA0305B.
+NOTE: The data set WORK.WA0306B has 5 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127
+128        data w&f.07 (keep=hhid00 cep00 x1f x1m);
+129             merge w&f.06a (in=a)
+130                   w&f.06b (in=b);
+131            by hhidccep;
+132            if a=1 or b=1 then output;
+133        run;
+
+NOTE: There were 3 observations read from the data set WORK.WA0306A.
+NOTE: There were 5 observations read from the data set WORK.WA0306B.
+NOTE: The data set WORK.WA0307 has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+134
+135        data w&f.08;
+136             merge w&f.07 (in=a)
+137                   in&y.01.indiv00 (in=b keep=hhid00 cep00 x1 x3 x17 x18);
+138             by hhid00 cep00;
+139             if b=1 then output;
+140        run;
+
+NOTE: There were 6 observations read from the data set WORK.WA0307.
+NOTE: There were 11 observations read from the data set IN0001.INDIV00.
+NOTE: The data set WORK.WA0308 has 11 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+141
+142        data w&f.09 (keep=hhid00 cep00 n&f.age n&f);
+143             set w&f.08;
+144             if x3 in (1:97) then n&f.age=x3;
+145                else n&f.age=.;
+146             if substr(x17,1,1) in ("1") and x1f in (1) then n&f.floc=1;
+147                else n&f.floc=0;
+148             if substr(x18,1,1) in ("1") and x1m in (1) then n&f.mloc=1;
+149                else n&f.mloc=0;
+150             if x1 in (1) then n&f.cloc=1;
+151                else n&f.cloc=0;
+152             n&f.ploc=n&f.floc+n&f.mloc;
+153             if n&f.cloc=1 and n&f.ploc=2 then n&f.npar=2;
+154                else if n&f.cloc=1 and n&f.ploc=1 then n&f.npar=1;
+155                else n&f.npar=0;
+156             if n&f.age<13 and x1 in (1) then do;                                 **"child" is under age 12**;
+157                                                if n&f.npar=2 then n&f=2;
+158                                                   else if n&f.npar=1 then n&f=1;
+159                                                   else n&f=0;
+160                                              end;
+161        run;
+
+NOTE: There were 11 observations read from the data set WORK.WA0308.
+NOTE: The data set WORK.WA0309 has 11 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+162
+163        proc sort data=w&f.09 out=w&f.10;
+164             by hhid00;
+165        run;
+NOTE: There were 11 observations read from the data set WORK.WA0309.
+NOTE: The data set WORK.WA0310 has 11 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+166
+167        data w&f.11;
+168             set w&f.10;
+169             retain hhn&f;
+170             by hhid00;
+171             if first.hhid00 then do;
+172                                    hhn&f=0;
+173                                  end;
+174             if n&f=0 then hhn&f=hhn&f+2;
+175                else if n&f=1 then hhn&f=hhn&f+1;
+176             if last.hhid00 then output;
+177        run;
+
+NOTE: There were 11 observations read from the data set WORK.WA0310.
+NOTE: The data set WORK.WA0311 has 4 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+178
+179        data w&f.final (keep=hhid00 n&f c&f);
+180             set w&f.11;
+181             n&f=hhn&f;
+182
+183             if n&f>1 then c&f=1;
+184                else c&f=0;
+185
+186             label n&f="num: missing parents by child (may exceed 2)"
+187                   c&f="cat: child with parent absent in hh";
+188
+189        run;
+
+NOTE: There were 4 observations read from the data set WORK.WA0311.
+NOTE: The data set WORK.WA03FINAL has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+190
+191        ** Coding for Categorical Variable: 0=no children missing parents in hh
+192                                            1=at least 1 child missing parent in hh **;
+193
